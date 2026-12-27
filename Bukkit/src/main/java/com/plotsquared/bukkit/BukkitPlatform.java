@@ -226,13 +226,16 @@ public final class BukkitPlatform extends JavaPlugin implements Listener, PlotPl
     public int @NonNull [] serverVersion() {
         if (this.version == null) {
             try {
-                this.version = new int[3];
+                int[] parsed = new int[3];
                 String[] split = Bukkit.getBukkitVersion().split("-")[0].split("\\.");
-                this.version[0] = Integer.parseInt(split[0]);
-                this.version[1] = Integer.parseInt(split[1]);
-                if (split.length == 3) {
-                    this.version[2] = Integer.parseInt(split[2]);
+                parsed[0] = Integer.parseInt(split[0]);
+                parsed[1] = Integer.parseInt(split[1]);
+                // The patch part may be missing and followed by build metadata,
+                // e.g. 26.3.local-SNAPSHOT, 26.3.build.5-stable or 26.1.2.build.5-stable
+                if (split.length > 2 && split[2].chars().allMatch(Character::isDigit)) {
+                    parsed[2] = Integer.parseInt(split[2]);
                 }
+                this.version = parsed;
             } catch (NumberFormatException e) {
                 e.printStackTrace();
                 return new int[]{1, 21, 9};
